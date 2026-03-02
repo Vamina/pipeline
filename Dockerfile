@@ -1,14 +1,17 @@
-FROM python:3.10-slim
+FROM python:3.10.19-slim
 
-# Working Directory
 WORKDIR /app
 
-# Copy source code to working directory
-COPY .  /app/
+# Install system dependencies for catboost
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install packages from requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN pip install --no-cache-dir --upgrade pip &&\
-    pip install --no-cache-dir --trusted-host pypi.python.org -r requirements.txt
+COPY . .
+
+EXPOSE 5000
 
 CMD ["python", "app.py"]
